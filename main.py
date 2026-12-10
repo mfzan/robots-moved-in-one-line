@@ -44,6 +44,14 @@ def main() -> int:
     os.chmod(tmp_path, 0o644)
     os.replace(tmp_path, OUTPUT_PATH)
     os.chmod(OUTPUT_PATH, 0o644)
+
+    # Read the file back and confirm what landed on disk is exactly the
+    # joke we meant to write; fail loudly instead of exiting 0 on a
+    # truncated or corrupted write.
+    with open(OUTPUT_PATH, "rb") as handle:
+        if handle.read() != data:
+            print("error: written file does not match the joke", file=sys.stderr)
+            return 1
     return 0
 
 
